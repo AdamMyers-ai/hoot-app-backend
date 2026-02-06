@@ -106,7 +106,7 @@ const create = async (req, res) => {
 
     hoot._doc.author = req.user; // req.user = { username: '...', _id: '..'}
 
-    res.status(201).json({ hoot });
+    res.status(201).json(hoot);
   } catch (error) {
     res.status(500).json({ err: error.message });
   }
@@ -139,11 +139,15 @@ const show = async (req, res) => {
 // POST /hoot/:hootId/comments
 const addComment = async (req, res) => {
   try {
+    if (req.body.text.length <= 3) {
+      throw new Error("Comments must be at least 4 character long");
+    }
+
     req.body.author = req.user._id; // { author: someId, text: "Some comment"}
     const updatedHoot = await Hoot.findByIdAndUpdate(
       req.params.hootId,
       {
-        $push: { comments: req.body },
+        $push: { comments: req.body }, // pushes a item into a nested resource
       },
       { new: true },
     );
